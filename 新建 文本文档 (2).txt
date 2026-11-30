@@ -1,56 +1,34 @@
-
-新建表
-度量值 = {1}
-
-通道分类 = DATATABLE(
-    "通道", STRING,
+类型分类：「建模」  新建表  
+类型分类 = DATATABLE(
+    "类型", STRING,
     {
-        {"563"},
-        {"570"},
-        {"589"},
-        {"590"},
-        {"656"}
+        {"A"},
+        {"B"},
+        {"C"},
+        {"D"},
+        {"E"}
     }
 )
 
-内层MISS_按通道 = 
-SWITCH(
-    SELECTEDVALUE('通道分类'[通道]),
-    "563", [内层563],
-    "570", [内层570],
-    "589", [内层589],
-    "590", [内层590],
-    "656", [内层656],
+
+
+表 度量值
+
+内层MISS_按类型 = SWITCH(
+    SELECTEDVALUE('类型分类'[类型]),
+    "A", CALCULATE(SUM('DATA'[内层563])),
+    "B", CALCULATE(SUM('DATA'[内层570])),
+    "C", CALCULATE(SUM('DATA'[内层589])),
+    "D", CALCULATE(SUM('DATA'[内层590])),
+    "E", CALCULATE(SUM('DATA'[内层656])),
     BLANK()
 )
 
-
-dDate = ADDCOLUMNS (
-    CALENDARAUTO (),
-    "Year", YEAR ( [Date] ),
-    "Quartername", "Q" & QUARTER ( [Date] ),
-    "Month", FORMAT ( [Date], "mmmm" ),
-    "Month Number", MONTH ( [Date] ),
-    "Quarternumber", ROUNDUP(MONTH ( [Date] )/3,0),
-    "Yearquartersort", YEAR ( [Date] )*10+ROUNDUP (MONTH ([Date])/3,0),
-    "Year-Quarter", YEAR ( [Date] )&"-"&"Q" & QUARTER ( [Date] ),
-    "Year-Month",YEAR ( [Date] ) & "-"& FORMAT ( [Date], "mmm" ),
-    "Yearmonthsort", YEAR ( [Date] )*100+MONTH ( [Date] )
-)Power BI中为什么要新建这个数据？不能用原来的数据里面的日期吗
+内层MISS_类型占比 = DIVIDE ( [内层MISS_按类型], [内层MISS数], 0 )
 
 
 
-dDate = 
-ADDCOLUMNS (
-    CALENDARAUTO (),
-    "年", YEAR ( [Date] ),
-    "季度名", "Q" & QUARTER ( [Date] ),
-    "月名", FORMAT ( [Date], "mmmm" ),
-    "月序号", MONTH ( [Date] ),
-    "季度序号", ROUNDUP ( MONTH ( [Date] ) / 3, 0 ),
-    "年季度排序", YEAR ( [Date] ) * 10 + ROUNDUP ( MONTH ( [Date] ) / 3, 0 ),
-    "年季度", YEAR ( [Date] ) & "-" & "Q" & QUARTER ( [Date] ),
-    "年月", YEAR ( [Date] ) & "-" & FORMAT ( [Date], "mmm" ),
-    "年月排序", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
-    "月份", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
-)
+矩阵
+行  设备号、品名
+列  月序列、类型
+值  类型占比
